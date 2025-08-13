@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AIを組み込んだ原始人が環境に適応しながら進化していく放置ゲーム">
+    <meta name="keywords" content="原始人,進化,放置ゲーム,AI,環境適応,ピクセルアート">
+    <title>原始人進化放置ゲーム</title>
+    <style>
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: #333; 
+            image-rendering: pixelated;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; color: white; }
+        .game-area { display: grid; grid-template-columns: 300px 1fr 300px; gap: 20px; height: 80vh; }
+        .panel { 
+            background: rgba(255,255,255,0.95); 
+            border-radius: 8px; 
+            padding: 20px; 
+            border: 3px solid #2c3e50;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .title { 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+            border-bottom: 3px solid #2c3e50; 
+            color: #2c3e50; 
+            text-shadow: 1px 1px 0px #bdc3c7;
+        }
+        .resource-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #bdc3c7; }
+        .btn { 
+            background: #2c3e50; 
+            color: white; 
+            border: 2px solid #34495e; 
+            border-radius: 4px; 
+            padding: 12px; 
+            cursor: pointer; 
+            margin: 5px; 
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        .btn:hover { background: #34495e; border-color: #2c3e50; }
+        .evolution-node { 
+            background: #ecf0f1; 
+            border: 3px solid #bdc3c7; 
+            border-radius: 6px; 
+            padding: 15px; 
+            margin: 10px 0; 
+            cursor: pointer; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .evolution-node.unlocked { 
+            border-color: #27ae60; 
+            background: #d5f4e6; 
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+        }
+        .log-area { 
+            background: #ecf0f1; 
+            border-radius: 6px; 
+            padding: 15px; 
+            height: 200px; 
+            overflow-y: auto; 
+            border: 2px solid #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* モバイル対応 */
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .game-area { 
+                grid-template-columns: 1fr; 
+                gap: 15px; 
+                height: auto; 
+            }
+            .panel { padding: 15px; }
+            .btn { 
+                width: 100%; 
+                margin: 5px 0; 
+                padding: 15px; 
+                font-size: 16px; 
+            }
+            #gameCanvas { 
+                width: 100%; 
+                height: auto; 
+                max-width: 600px; 
+            }
+            .title { font-size: 1.1em; }
+        }
+        
+        @media (max-width: 480px) {
+            .container { padding: 5px; }
+            .panel { padding: 10px; }
+            .btn { padding: 12px; font-size: 14px; }
+            .title { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏕️ 原始人進化放置ゲーム</h1>
+            <p>AIを組み込んだ原始人が進化していく世界</p>
+        </div>
+
+        <div class="game-area">
+            <div class="panel">
+                <div class="title">📦 資源</div>
+                <div id="resources">
+                    <div class="resource-item"><span>🌿 食料</span><span id="food">0</span></div>
+                    <div class="resource-item"><span>🪵 木材</span><span id="wood">0</span></div>
+                    <div class="resource-item"><span>🪨 石</span><span id="stone">0</span></div>
+                    <div class="resource-item"><span>🔥 火</span><span id="fire">0</span></div>
+                    <div class="resource-item"><span>💧 水</span><span id="water">0</span></div>
+                </div>
+
+                <div class="title">🧠 AI制御</div>
+                <div>
+                    <input type="checkbox" id="ai-gathering" checked><label>自動資源収集</label><br>
+                    <input type="checkbox" id="ai-building" checked><label>自動建設</label><br>
+                    <input type="checkbox" id="ai-research" checked><label>自動研究</label>
+                </div>
+
+                <div class="title">📊 統計</div>
+                <div>人口: <span id="population">1</span></div>
+                <div>技術レベル: <span id="technology">0</span></div>
+                <div>幸福度: <span id="happiness">50</span></div>
+                <div>経過日数: <span id="days">1</span></div>
+                
+                <div class="title">⚡ 生産効率</div>
+                <div>食料: <span id="food-rate">1</span>/秒</div>
+                <div>木材: <span id="wood-rate">1</span>/秒</div>
+                <div>石: <span id="stone-rate">1</span>/秒</div>
+                <div>火: <span id="fire-rate">0</span>/秒</div>
+                <div>水: <span id="water-rate">1</span>/秒</div>
+                
+                <div class="title">🌍 環境</div>
+                <div>環境: <span id="environment-type">森林</span></div>
+                <div>気温: <span id="temperature">20</span>°C</div>
+                <div>湿度: <span id="humidity">70</span>%</div>
+                
+                <div class="title">🧬 適応能力</div>
+                <div>耐熱性: <span id="heat-resistance">0</span></div>
+                <div>耐寒性: <span id="cold-resistance">0</span></div>
+                <div>水中呼吸: <span id="water-breathing">0</span></div>
+                <div>泳ぎ能力: <span id="swimming">0</span></div>
+                <div>登り能力: <span id="climbing">0</span></div>
+            </div>
+
+            <div class="panel">
+                <div class="title">🌱 進化ツリー</div>
+                <div id="evolution-tree"></div>
+
+                <div class="title">🏃 原始人アニメーション</div>
+                <canvas id="gameCanvas" width="600" height="300" style="border: 2px solid #667eea; border-radius: 10px; background: linear-gradient(to bottom, #87CEEB, #90EE90);"></canvas>
+
+                <div class="title">📝 活動ログ</div>
+                <div class="log-area" id="log-area">
+                    <div>原始人の冒険が始まりました...</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="title">⚡ 手動行動</div>
+                <button class="btn" id="gather-food">🌿 食料収集</button>
+                <button class="btn" id="gather-wood">🪵 木材収集</button>
+                <button class="btn" id="gather-stone">🪨 石収集</button>
+                <button class="btn" id="make-fire">🔥 火起こし</button>
+
+                <div class="title">🏗️ 建設</div>
+                <button class="btn" id="build-shelter">🏠 避難所</button>
+                <button class="btn" id="build-tool">🛠️ 道具</button>
+                <button class="btn" id="build-farm">🌾 農場</button>
+                <button class="btn" id="build-well">💧 井戸</button>
+                <button class="btn" id="build-mine">⛏️ 鉱山</button>
+                <button class="btn" id="build-sawmill">🪚 製材所</button>
+                <button class="btn" id="build-waterwheel">⚙️ 水車</button>
+                <button class="btn" id="build-forge">🔥 鍛冶場</button>
+
+                <div class="title">🔬 研究</div>
+                <button class="btn" id="research-farming">🌱 農業技術</button>
+                <button class="btn" id="research-tools">⚒️ 道具技術</button>
+                <button class="btn" id="research-fire">🔥 火の技術</button>
+                <button class="btn" id="research-medicine">💊 医療技術</button>
+                
+                <div class="title">💾 データ管理</div>
+                <button class="btn" id="save-game">💾 ゲーム保存</button>
+                <button class="btn" id="reset-game">🔄 ゲームリセット</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
