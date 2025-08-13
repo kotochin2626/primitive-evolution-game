@@ -1,0 +1,35 @@
+{
+  "name": "primitive-evolution-idle-game",
+  "version": "1.0.0",
+  "description": "AIを組み込んだ原始人が環境に適応しながら進化していく放置ゲーム",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "build": "echo 'No build step required'",
+    "deploy": "echo 'Deploy to your preferred hosting service'"
+  },
+  "keywords": [
+    "game",
+    "idle-game",
+    "evolution",
+    "primitive",
+    "ai",
+    "pixel-art",
+    "html5",
+    "canvas"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/primitive-evolution-game.git"
+  },
+  "homepage": "https://yourusername.github.io/primitive-evolution-game",
+  "bugs": {
+    "url": "https://github.com/yourusername/primitive-evolution-game/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
